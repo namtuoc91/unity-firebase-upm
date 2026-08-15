@@ -4,6 +4,13 @@ Pure mirror of Google's official Firebase Unity SDK packages, re-published as
 installable Unity Package Manager (UPM) git packages. No wrapper code, no
 custom API — just the unmodified official `.tgz` contents from Google.
 
+This mirror targets **mobile (Android/iOS) only**. The desktop
+Editor/Standalone native plugins that Google ships alongside each module
+(`Firebase/Plugins/x86_64/`) are stripped out — they aren't needed for
+mobile builds, and `App`'s `x86_64` binaries exceed GitHub's 100MB
+per-file push limit. `scripts/sync-firebase-packages.sh` strips them
+automatically on every sync, so they won't reappear on a version bump.
+
 ## Why this exists
 
 Google's official UPM scoped registry for `com.google.*` packages

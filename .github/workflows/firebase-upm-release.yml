@@ -1,0 +1,42 @@
+name: Sync & Release Firebase UPM Packages
+
+on:
+  workflow_dispatch:
+    inputs:
+      firebase_version:
+        description: "Firebase Unity SDK version (e.g. 13.15.0)"
+        required: true
+        default: "13.15.0"
+
+permissions:
+  contents: write
+
+jobs:
+  sync-and-release:
+    runs-on: ubuntu-latest
+    env:
+      FIREBASE_VERSION: ${{ github.event.inputs.firebase_version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Sync Firebase UPM packages into Assets/Firebase
+        run: bash scripts/sync-firebase-packages.sh
+
+      - name: Commit synced packages
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add firebase_upm/Assets/Firebase
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore: sync firebase upm packages (firebase ${FIREBASE_VERSION})"
+            git push origin HEAD:main
+          fi
+
+      - name: Publish per-module release branches
+        run: bash scripts/publish-release-branches.sh
